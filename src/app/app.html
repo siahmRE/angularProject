@@ -1,0 +1,88 @@
+<main>
+  <header>
+    <svg width="56" height="60" viewBox="0 0 56 60" aria-hidden="true">
+      <defs>
+        <linearGradient id="degrade" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#f0068e" />
+          <stop offset="1" stop-color="#7b2ff7" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#degrade)" d="M28 0 55 10 51 46 28 60 5 46 1 10Z" />
+      <path fill="#fff" d="M28 9 13 45h7l3-8h10l3 8h7ZM28 22l3 9h-6Z" />
+    </svg>
+    <h1>Angular Signal Forms × MCP</h1>
+    <ul class="badges">
+      <li>Angular 22</li>
+      <li class="vert">Config : .vscode/mcp.json</li>
+      <li>TP Démo • Binôme</li>
+    </ul>
+  </header>
+
+  <div class="grille">
+    <form class="carte" novalidate (submit)="copierPrompt($event)">
+      <h2>Signal Form</h2>
+
+      <label for="tache">Tâche voulue</label>
+      <select id="tache" [formField]="promptForm.tache" (change)="changerTache($event)">
+        <option value="">Choisir une tâche</option>
+        @for (t of taches; track t.id) {
+          <option [value]="t.id">{{ t.libelle }}</option>
+        }
+      </select>
+      @for (message of erreurs(promptForm.tache()); track message) {
+        <p class="erreur">{{ message }}</p>
+      }
+
+      <label for="outil">Outil MCP ciblé</label>
+      <select id="outil" [formField]="promptForm.outil">
+        <option value="">Choisir un outil</option>
+        @for (t of taches; track t.id) {
+          <option [value]="t.outil">{{ t.outil }}</option>
+        }
+      </select>
+      @for (message of erreurs(promptForm.outil()); track message) {
+        <p class="erreur">{{ message }}</p>
+      }
+
+      <label for="sujet">Détail / Sujet</label>
+      <textarea id="sujet" rows="4" [formField]="promptForm.sujet"></textarea>
+      <small>{{ promptForm.sujet().value().length }} / 10 min.</small>
+      @for (message of erreurs(promptForm.sujet()); track message) {
+        <p class="erreur">{{ message }}</p>
+      }
+
+      <div class="ligne">
+        <button type="button" (click)="remplirExemple('doc', 'search_documentation', 'Validation email avec Signal Forms')">Validation email</button>
+        <button type="button" (click)="remplirExemple('practices', 'get_best_practices', 'Composants standalone et Signals')">Bonnes pratiques</button>
+        <button type="button" (click)="remplirExemple('build', 'run_target', 'Compiler le projet et corriger les erreurs')">Build</button>
+      </div>
+
+      <p class="etat" [class.ok]="promptForm().valid()" role="status">
+        {{ promptForm().valid() ? '✓ Formulaire valide' : '✕ Formulaire incomplet' }}
+      </p>
+
+      <div class="ligne fin">
+        <button type="button" (click)="reinitialiser()">Réinitialiser</button>
+        <button type="submit" class="principal" [disabled]="promptForm().invalid()">Copier le prompt</button>
+      </div>
+      <p class="confirmation" aria-live="polite">{{ copie() ? '✓ Prompt copié !' : '' }}</p>
+    </form>
+
+    <section class="carte">
+      <h2>Aperçu en direct</h2>
+      <div class="code">
+        <div class="barre"><i></i><i></i><i></i> Prompt IA</div>
+        <pre>{{ prompt() }}</pre>
+      </div>
+      <div class="code">
+        <div class="barre">Signal State (JSON)</div>
+        <pre>{{ promptForm().value() | json }}</pre>
+      </div>
+      <ul class="badges">
+        <li [class.vert]="promptForm().valid()">valid : {{ promptForm().valid() }}</li>
+        <li [class.vert]="promptForm().dirty()">dirty : {{ promptForm().dirty() }}</li>
+        <li [class.vert]="promptForm().touched()">touched : {{ promptForm().touched() }}</li>
+      </ul>
+    </section>
+  </div>
+</main>
